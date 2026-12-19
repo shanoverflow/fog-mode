@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fog Mode — Passenger Console</title>
+  <style>
+    :root {
+      --emerald: #0b2e26;
+      --emerald-soft: #134237;
+      --gold: #d4a84f;
+      --cream: #f5f1e6;
+      --border: rgba(212, 168, 79, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, var(--emerald-soft), var(--emerald) 70%);
+      color: var(--cream);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    h1 { margin: 0 0 0.25rem; color: var(--gold); letter-spacing: 0.4px; }
+    .sub { margin: 0 0 1.5rem; opacity: 0.85; font-size: 0.95rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+    .card {
+      background: rgba(9, 28, 24, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem;
+    }
+    .card h2 { margin: 0 0 0.85rem; font-size: 1.05rem; color: var(--gold); }
+    label { display: block; font-size: 0.8rem; margin-top: 0.6rem; opacity: 0.9; }
+    input, select {
+      width: 100%;
+      margin-top: 0.25rem;
+      padding: 0.55rem 0.65rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #071915;
+      color: var(--cream);
+    }
+    button {
+      margin-top: 0.9rem;
+      width: 100%;
+      padding: 0.65rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--gold);
+      color: #0b2e26;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.secondary { background: transparent; color: var(--gold); border: 1px solid var(--gold); }
+    pre {
+      background: #061411;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      margin: 0.75rem 0 0;
+    }
+    .status { margin-top: 0.6rem; font-size: 0.85rem; color: var(--gold); min-height: 1.2em; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Fog Mode</h1>
+    <p class="sub">Serverless Train Fog Delay Alerts • <code>ap-south-1</code></p>
+
+    <div class="grid">
+      <form class="card" id="journeyForm">
+        <h2>Register Journey</h2>
+        <label>Train No <input name="trainNo" value="12627" required /></label>
+        <label>Email <input name="email" type="email" value="sanju09sachu04@gmail.com" required /></label>
+        <label>Origin <input name="origin" value="SBC" required /></label>
+        <label>Destination <input name="destination" value="NDLS" required /></label>
+        <button type="submit">Save Journey</button>
+        <div class="status" id="journeyStatus"></div>
+      </form>
+
+      <form class="card" id="updateForm">
+        <h2>Simulate Fog Delay</h2>
+        <label>Train No <input name="trainNo" value="12627" required /></label>
+        <label>Delay (minutes) <input name="delayMinutes" type="number" value="45" required /></label>
+        <label>Fog Level
+          <select name="fogLevel">
+            <option value="MODERATE">MODERATE</option>
+            <option value="DENSE" selected>DENSE</option>
+            <option value="VERY_DENSE">VERY_DENSE</option>
+          </select>
+        </label>
+        <label>Station <input name="station" value="KJM" required /></label>
+        <button type="submit">Dispatch Update</button>
+        <div class="status" id="updateStatus"></div>
+      </form>
+    </div>
+
+    <div class="card" style="margin-top: 1rem;">
+      <h2>Registered Journeys</h2>
+      <button class="secondary" id="refreshBtn" type="button" style="width: auto; padding: 0.45rem 0.9rem; margin-top: 0;">Refresh List</button>
+      <pre id="journeysOut">Loading...</pre>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "https://3bbe72rgna.execute-api.ap-south-1.amazonaws.com";
+
+    async function loadJourneys() {
+      const out = document.getElementById("journeysOut");
+      try {
+        const res = await fetch(`${API_BASE}/journeys`);
+        const data = await res.json();
+        out.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        out.textContent = `Error: ${err.message}`;
+      }
+    }
+
+    document.getElementById("journeyForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const status = document.getElementById("journeyStatus");
+      const body = Object.fromEntries(new FormData(e.target).entries());
+      status.textContent = "Saving...";
+      const res = await fetch(`${API_BASE}/journeys`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      status.textContent = res.ok ? "Journey registered." : `Failed (${res.status})`;
+      loadJourneys();
+    });
+
+    document.getElementById("updateForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const status = document.getElementById("updateStatus");
+      const raw = Object.fromEntries(new FormData(e.target).entries());
+      raw.delayMinutes = Number(raw.delayMinutes);
+      status.textContent = "Sending update...";
+      const res = await fetch(`${API_BASE}/updates`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(raw)
+      });
+      status.textContent = res.ok ? "Update dispatched (check inbox)." : `Failed (${res.status})`;
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", loadJourneys);
+    loadJourneys();
+  </script>
+</body>
+</html>
