@@ -1,5 +1,9 @@
+import json
 import os
 import time
+from typing import Optional
+import urllib.error
+import urllib.request
 import boto3
 from boto3.dynamodb.conditions import Attr
 from botocore.exceptions import ClientError
@@ -27,6 +31,35 @@ STATION_CONTEXT = {
     "NDLS": {"visibility_m": 50, "hint": "Severe northern fog belt; expect slow speed restrictions near Ghaziabad."},
     "BZA": {"visibility_m": 180, "hint": "Connecting trains on Vijayawada route may hold briefly."},
 }
+
+STATION_COORDS = {
+    "KJM": (13.0012, 77.7056),
+    "SBC": (12.9784, 77.5698),
+    "NDLS": (28.6419, 77.2195),
+    "BZA": (16.5186, 80.6199),
+}
+
+
+def fetch_live_visibility_m(station: str) -> Optional[int]:
+    coords = STATION_COORDS.get(station)
+    if not coords:
+        return None
+    lat, lon = coords
+    url = (
+        f"https://api.open-meteo.com/v1/forecast"
+        f"?latitude={lat}&longitude={lon}&hourly=visibility&forecast_days=1"
+    )
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "FogMode/1.0"})
+        with urllib.request.urlopen(req, timeout=2.5) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        values = data.get("hourly", {}).get("visibility") or []
+        for v in values:
+            if isinstance(v, (int, float)) and v >= 0:
+                return int(round(v))
+    except (urllib.error.URLError, TimeoutError, ValueError, KeyError):
+        return None
+    return None
 
 
 def should_trigger_alert(delay_minutes: int, fog_level: str) -> bool:
@@ -68,10 +101,13 @@ def handler(event, context):
         }
 
     journeys = journeys_table.scan(FilterExpression=Attr("trainNo").eq(train_no)).get("Items", [])
-    ctx = STATION_CONTEXT.get(
+    fallback = STATION_CONTEXT.get(
         station,
         {"visibility_m": 200, "hint": "Monitor live station announcements."},
     )
+    live_vis = fetch_live_visibility_m(station)
+    visibility_m = live_vis if live_vis is not None else fallback["visibility_m"]
+    source_label = "Open-Meteo live" if live_vis is not None else "fallback estimate"
 
     sent = 0
     suppressed = 0
@@ -89,8 +125,8 @@ def handler(event, context):
 
         message = (
             f"Fog Mode Alert: Train {train_no} is delayed by {delay_minutes} min "
-            f"(fog: {fog_level}, last reported: {station}, est. visibility: ~{ctx['visibility_m']}m).\n"
-            f"Travel Hint: {ctx['hint']}\n"
+            f"(fog: {fog_level}, last reported: {station}, visibility: ~{visibility_m}m [{source_label}]).\n"
+            f"Travel Hint: {fallback['hint']}\n"
             f"Journey ID: {journey_id}"
         )
         sns.publish(
