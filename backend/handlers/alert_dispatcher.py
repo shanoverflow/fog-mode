@@ -1,38 +1,108 @@
-import json
 import os
+import time
 import boto3
 from boto3.dynamodb.conditions import Attr
+from botocore.exceptions import ClientError
 
 region = os.environ.get("AWS_REGION", "ap-south-1")
 dynamodb = boto3.resource("dynamodb", region_name=region)
 sns = boto3.client("sns", region_name=region)
 
 journeys_table = dynamodb.Table(os.environ["JOURNEYS_TABLE"])
+DEDUP_TABLE = os.environ.get("DEDUP_TABLE", "FogMode_AlertDedup")
+dedup_table = dynamodb.Table(DEDUP_TABLE)
 TOPIC_ARN = os.environ["SNS_TOPIC_ARN"]
+
+MIN_DELAY_MINUTES = int(os.environ.get("MIN_DELAY_MINUTES", "30"))
+COOLDOWN_MINUTES = int(os.environ.get("COOLDOWN_MINUTES", "30"))
+ALERT_FOG_LEVELS = {
+    x.strip().upper()
+    for x in os.environ.get("ALERT_FOG_LEVELS", "DENSE,VERY_DENSE").split(",")
+    if x.strip()
+}
+
+STATION_CONTEXT = {
+    "KJM": {"visibility_m": 120, "hint": "Outer signal congestion likely; allow 20 min buffer at KR Puram."},
+    "SBC": {"visibility_m": 250, "hint": "Check Platform 1-4 display boards for rescheduled departure."},
+    "NDLS": {"visibility_m": 50, "hint": "Severe northern fog belt; expect slow speed restrictions near Ghaziabad."},
+    "BZA": {"visibility_m": 180, "hint": "Connecting trains on Vijayawada route may hold briefly."},
+}
+
+
+def should_trigger_alert(delay_minutes: int, fog_level: str) -> bool:
+    return delay_minutes >= MIN_DELAY_MINUTES or fog_level.upper() in ALERT_FOG_LEVELS
+
+
+def claim_cooldown(alert_key: str) -> bool:
+    now = int(time.time())
+    ttl = now + (COOLDOWN_MINUTES * 60)
+    try:
+        dedup_table.put_item(
+            Item={"alertKey": alert_key, "createdAt": now, "ttl": ttl},
+            ConditionExpression="attribute_not_exists(alertKey)",
+        )
+        return True
+    except ClientError as exc:
+        if exc.response["Error"]["Code"] == "ConditionalCheckFailedException":
+            return False
+        raise
 
 
 def handler(event, context):
     detail = event.get("detail", {})
     train_no = str(detail.get("trainNo", "")).strip()
-    delay_minutes = detail.get("delayMinutes", 0)
-    fog_level = detail.get("fogLevel", "UNKNOWN")
-    station = detail.get("station", "en route")
+    delay_minutes = int(detail.get("delayMinutes", 0))
+    fog_level = str(detail.get("fogLevel", "UNKNOWN")).strip().upper()
+    station = str(detail.get("station", "en route")).strip().upper()
 
     if not train_no:
-        return {"matched": 0}
+        return {"matched": 0, "sent": 0, "suppressed": 0}
+
+    if not should_trigger_alert(delay_minutes, fog_level):
+        return {
+            "matched": 0,
+            "sent": 0,
+            "suppressed": 0,
+            "skipped": "below_threshold",
+            "trainNo": train_no,
+        }
 
     journeys = journeys_table.scan(FilterExpression=Attr("trainNo").eq(train_no)).get("Items", [])
-    message = (
-        f"Fog Mode Alert: Train {train_no} is delayed by {delay_minutes} min "
-        f"(fog: {fog_level}, last reported: {station})."
+    ctx = STATION_CONTEXT.get(
+        station,
+        {"visibility_m": 200, "hint": "Monitor live station announcements."},
     )
 
+    sent = 0
+    suppressed = 0
+
     for journey in journeys:
+        if journey.get("optOut") is True:
+            suppressed += 1
+            continue
+
+        journey_id = str(journey.get("journeyId", "unknown"))
+        alert_key = f"{journey_id}#{station}#{fog_level}"
+        if not claim_cooldown(alert_key):
+            suppressed += 1
+            continue
+
+        message = (
+            f"Fog Mode Alert: Train {train_no} is delayed by {delay_minutes} min "
+            f"(fog: {fog_level}, last reported: {station}, est. visibility: ~{ctx['visibility_m']}m).\n"
+            f"Travel Hint: {ctx['hint']}\n"
+            f"Journey ID: {journey_id}"
+        )
         sns.publish(
             TopicArn=TOPIC_ARN,
             Subject=f"Fog Mode Delay Alert - Train {train_no}",
-            Message=f"{message}\nJourney ID: {journey['journeyId']}",
+            Message=message,
         )
+        sent += 1
 
-    return {"matched": len(journeys), "trainNo": train_no}
-    
+    return {
+        "matched": len(journeys),
+        "sent": sent,
+        "suppressed": suppressed,
+        "trainNo": train_no,
+    }
