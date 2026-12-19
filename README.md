@@ -10,7 +10,7 @@
 
 ### Quick Demo Commands
 ```powershell
-$baseUrl = "[https://3bbe72rgna.execute-api.ap-south-1.amazonaws.com](https://3bbe72rgna.execute-api.ap-south-1.amazonaws.com)"
+$baseUrl = "https://3bbe72rgna.execute-api.ap-south-1.amazonaws.com"
 Invoke-RestMethod -Method Get -Uri "$baseUrl/journeys"
 
 $journeyBody = '{"trainNo":"12627","email":"sanju09sachu04@gmail.com","origin":"SBC","destination":"NDLS"}'
@@ -18,3 +18,4 @@ Invoke-RestMethod -Method Post -Uri "$baseUrl/journeys" -ContentType "applicatio
 
 $updateBody = '{"trainNo":"12627","delayMinutes":45,"fogLevel":"DENSE","station":"KJM"}'
 Invoke-RestMethod -Method Post -Uri "$baseUrl/updates" -ContentType "application/json" -Body $updateBody
+'''
