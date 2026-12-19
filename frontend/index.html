@@ -9,67 +9,211 @@
       --emerald: #0b2e26;
       --emerald-soft: #134237;
       --gold: #d4a84f;
+      --gold-soft: rgba(212, 168, 79, 0.14);
       --cream: #f5f1e6;
+      --muted: rgba(245, 241, 230, 0.72);
       --border: rgba(212, 168, 79, 0.35);
+      --ok: #5cd6a0;
+      --warn: #f0b35e;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: radial-gradient(circle at top, var(--emerald-soft), var(--emerald) 70%);
       color: var(--cream);
       min-height: 100vh;
-      padding: 2rem 1rem;
+      padding: 2rem 1rem 3rem;
     }
-    .wrap { max-width: 920px; margin: 0 auto; }
-    h1 { margin: 0 0 0.25rem; color: var(--gold); letter-spacing: 0.4px; }
-    .sub { margin: 0 0 1.5rem; opacity: 0.85; font-size: 0.95rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
-    .card {
-      background: rgba(9, 28, 24, 0.85);
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    h1 { margin: 0 0 0.25rem; color: var(--gold); letter-spacing: 0.4px; font-size: 1.85rem; }
+    .sub { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.38rem 0.75rem;
+      border-radius: 999px;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.15rem;
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .presets-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-right: 0.25rem;
+    }
+    .pill {
+      margin: 0;
+      width: auto;
+      padding: 0.38rem 0.78rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(9, 28, 24, 0.9);
+      color: var(--cream);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1rem; }
+    .card {
+      background: rgba(9, 28, 24, 0.86);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.2rem;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
     }
     .card h2 { margin: 0 0 0.85rem; font-size: 1.05rem; color: var(--gold); }
-    label { display: block; font-size: 0.8rem; margin-top: 0.6rem; opacity: 0.9; }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+    .card-header h2 { margin: 0; }
+    label { display: block; font-size: 0.8rem; margin-top: 0.6rem; color: var(--muted); }
     input, select {
       width: 100%;
       margin-top: 0.25rem;
-      padding: 0.55rem 0.65rem;
+      padding: 0.56rem 0.68rem;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: #071915;
       color: var(--cream);
+      font-size: 0.9rem;
     }
     button {
-      margin-top: 0.9rem;
+      margin-top: 0.95rem;
       width: 100%;
-      padding: 0.65rem;
+      padding: 0.68rem;
       border: none;
       border-radius: 8px;
       background: var(--gold);
       color: #0b2e26;
       font-weight: 700;
+      font-size: 0.92rem;
       cursor: pointer;
     }
-    button.secondary { background: transparent; color: var(--gold); border: 1px solid var(--gold); }
+    button.secondary {
+      background: transparent;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      width: auto;
+      padding: 0.4rem 0.82rem;
+      margin-top: 0;
+      font-size: 0.8rem;
+    }
+    .status {
+      margin-top: 0.65rem;
+      font-size: 0.84rem;
+      color: var(--gold);
+      min-height: 1.25em;
+      line-height: 1.35;
+    }
+    .status.ok { color: var(--ok); }
+    .status.warn { color: var(--warn); }
+    .journey-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.8rem;
+      margin-top: 0.35rem;
+    }
+    .j-card {
+      background: #071915;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem;
+    }
+    .j-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.45rem;
+    }
+    .j-train {
+      font-weight: 700;
+      color: var(--gold);
+      font-size: 0.98rem;
+    }
+    .j-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.18rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(92, 214, 160, 0.15);
+      color: var(--ok);
+      border: 1px solid rgba(92, 214, 160, 0.35);
+    }
+    .j-route { font-size: 0.9rem; margin-bottom: 0.35rem; font-weight: 600; }
+    .j-meta { font-size: 0.78rem; color: var(--muted); word-break: break-all; line-height: 1.45; }
+    details { margin-top: 0.9rem; }
+    summary {
+      cursor: pointer;
+      font-size: 0.78rem;
+      color: var(--muted);
+      user-select: none;
+    }
     pre {
       background: #061411;
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 0.8rem;
       overflow-x: auto;
-      font-size: 0.82rem;
-      margin: 0.75rem 0 0;
+      font-size: 0.78rem;
+      margin: 0.5rem 0 0;
     }
-    .status { margin-top: 0.6rem; font-size: 0.85rem; color: var(--gold); min-height: 1.2em; }
+    .empty { color: var(--muted); font-size: 0.88rem; padding: 0.4rem 0; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>Fog Mode</h1>
-    <p class="sub">Serverless Train Fog Delay Alerts • <code>ap-south-1</code></p>
+    <div class="topbar">
+      <div>
+        <h1>Fog Mode</h1>
+        <p class="sub">Serverless Train Fog Delay Alerts &bull; AWS <code>ap-south-1</code></p>
+      </div>
+      <div class="badge" title="Simulated feed with station visibility & travel hints">
+        <span class="dot"></span>
+        Simulated Demo Feed &bull; Deduplication Active
+      </div>
+    </div>
+
+    <div class="presets">
+      <span class="presets-label">Quick Demo Scenarios:</span>
+      <button class="pill" type="button" data-train="12627" data-delay="45" data-fog="DENSE" data-station="NDLS">Dense Fog at NDLS</button>
+      <button class="pill" type="button" data-train="12627" data-delay="35" data-fog="MODERATE" data-station="SBC">Moderate Fog at SBC</button>
+      <button class="pill" type="button" data-train="12627" data-delay="50" data-fog="VERY_DENSE" data-station="KJM">Severe Fog at KJM</button>
+      <button class="pill" type="button" data-train="12627" data-delay="45" data-fog="DENSE" data-station="SBC">Repeat SBC (Cooldown Check)</button>
+    </div>
 
     <div class="grid">
       <form class="card" id="journeyForm">
@@ -84,54 +228,125 @@
 
       <form class="card" id="updateForm">
         <h2>Simulate Fog Delay</h2>
-        <label>Train No <input name="trainNo" value="12627" required /></label>
-        <label>Delay (minutes) <input name="delayMinutes" type="number" value="45" required /></label>
+        <label>Train No <input name="trainNo" id="uTrain" value="12627" required /></label>
+        <label>Delay (minutes) <input name="delayMinutes" id="uDelay" type="number" value="45" required /></label>
         <label>Fog Level
-          <select name="fogLevel">
+          <select name="fogLevel" id="uFog">
             <option value="MODERATE">MODERATE</option>
             <option value="DENSE" selected>DENSE</option>
             <option value="VERY_DENSE">VERY_DENSE</option>
           </select>
         </label>
-        <label>Station <input name="station" value="KJM" required /></label>
+        <label>Station <input name="station" id="uStation" value="SBC" required /></label>
         <button type="submit">Dispatch Update</button>
         <div class="status" id="updateStatus"></div>
       </form>
     </div>
 
     <div class="card" style="margin-top: 1rem;">
-      <h2>Registered Journeys</h2>
-      <button class="secondary" id="refreshBtn" type="button" style="width: auto; padding: 0.45rem 0.9rem; margin-top: 0;">Refresh List</button>
-      <pre id="journeysOut">Loading...</pre>
+      <div class="card-header">
+        <h2>Registered Journeys <span id="journeyCount" style="color: var(--muted); font-weight: 400; font-size: 0.88rem;"></span></h2>
+        <button class="secondary" id="refreshBtn" type="button">Refresh List</button>
+      </div>
+      <div id="journeysGrid" class="journey-grid">
+        <div class="empty">Loading journeys...</div>
+      </div>
+      <details>
+        <summary>View raw API JSON response</summary>
+        <pre id="journeysOut">Loading...</pre>
+      </details>
     </div>
   </div>
 
   <script>
     const API_BASE = "https://3bbe72rgna.execute-api.ap-south-1.amazonaws.com";
 
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function renderJourneys(items) {
+      const grid = document.getElementById("journeysGrid");
+      const count = document.getElementById("journeyCount");
+      count.textContent = items.length ? `(${items.length})` : "";
+
+      if (!items.length) {
+        grid.innerHTML = `<div class="empty">No journeys registered yet. Use the form above to add one.</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map((j) => {
+        const trainNo = escapeHtml(j.trainNo);
+        const origin = escapeHtml(j.origin);
+        const dest = escapeHtml(j.destination);
+        const email = escapeHtml(j.email);
+        const jid = escapeHtml(j.journeyId);
+        const created = j.createdAt ? new Date(j.createdAt).toLocaleString() : "—";
+        const optedOut = j.optOut === true;
+        return `
+          <div class="j-card">
+            <div class="j-top">
+              <span class="j-train">Train ${trainNo}</span>
+              <span class="j-pill">${optedOut ? "Muted" : "Alerts Active"}</span>
+            </div>
+            <div class="j-route">${origin} &rarr; ${dest}</div>
+            <div class="j-meta">
+              <div><strong>Email:</strong> ${email}</div>
+              <div><strong>Journey ID:</strong> ${jid}</div>
+              <div><strong>Registered:</strong> ${escapeHtml(created)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
     async function loadJourneys() {
       const out = document.getElementById("journeysOut");
+      const grid = document.getElementById("journeysGrid");
       try {
         const res = await fetch(`${API_BASE}/journeys`);
         const data = await res.json();
         out.textContent = JSON.stringify(data, null, 2);
+        renderJourneys(Array.isArray(data.journeys) ? data.journeys : []);
       } catch (err) {
         out.textContent = `Error: ${err.message}`;
+        grid.innerHTML = `<div class="empty">Failed to load journeys: ${escapeHtml(err.message)}</div>`;
       }
     }
+
+    document.querySelectorAll(".pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById("uTrain").value = btn.dataset.train;
+        document.getElementById("uDelay").value = btn.dataset.delay;
+        document.getElementById("uFog").value = btn.dataset.fog;
+        document.getElementById("uStation").value = btn.dataset.station;
+        const status = document.getElementById("updateStatus");
+        status.className = "status";
+        status.textContent = `Loaded preset: ${btn.textContent}. Click Dispatch Update to send.`;
+      });
+    });
 
     document.getElementById("journeyForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const status = document.getElementById("journeyStatus");
       const body = Object.fromEntries(new FormData(e.target).entries());
+      status.className = "status";
       status.textContent = "Saving...";
-      const res = await fetch(`${API_BASE}/journeys`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
-      });
-      status.textContent = res.ok ? "Journey registered." : `Failed (${res.status})`;
-      loadJourneys();
+      try {
+        const res = await fetch(`${API_BASE}/journeys`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        status.className = res.ok ? "status ok" : "status warn";
+        status.textContent = res.ok ? "Journey registered." : `Failed (${res.status})`;
+        if (res.ok) loadJourneys();
+      } catch (err) {
+        status.className = "status warn";
+        status.textContent = `Network error: ${err.message}`;
+      }
     });
 
     document.getElementById("updateForm").addEventListener("submit", async (e) => {
@@ -139,13 +354,22 @@
       const status = document.getElementById("updateStatus");
       const raw = Object.fromEntries(new FormData(e.target).entries());
       raw.delayMinutes = Number(raw.delayMinutes);
+      status.className = "status";
       status.textContent = "Sending update...";
-      const res = await fetch(`${API_BASE}/updates`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(raw)
-      });
-      status.textContent = res.ok ? "Update dispatched (check inbox)." : `Failed (${res.status})`;
+      try {
+        const res = await fetch(`${API_BASE}/updates`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(raw)
+        });
+        status.className = res.ok ? "status ok" : "status warn";
+        status.textContent = res.ok
+          ? `Dispatched Train ${raw.trainNo} @ ${raw.station.toUpperCase()} (${raw.delayMinutes}m, ${raw.fogLevel}). Check SNS inbox — repeat sends within cooldown are suppressed.`
+          : `Failed (${res.status})`;
+      } catch (err) {
+        status.className = "status warn";
+        status.textContent = `Network error: ${err.message}`;
+      }
     });
 
     document.getElementById("refreshBtn").addEventListener("click", loadJourneys);
